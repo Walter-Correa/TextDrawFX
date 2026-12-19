@@ -173,7 +173,12 @@ stock BlinkPlayerTextDraw(
 
 ## 3. Physical Motion & Kinematics Functions
 
+> [!IMPORTANT]
+> Every function in this section moves the textdraw and is **open.mp only**. See [Server Capability Constant](#server-capability-constant).
+
 ### `SlidePlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock SlidePlayerTextDraw(
     playerid, 
@@ -190,6 +195,8 @@ stock SlidePlayerTextDraw(
 Translates textdraw coordinates using Penner easing curves (`TDFX_EASE_*`).
 
 ### `BouncePlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock BouncePlayerTextDraw(
     playerid, 
@@ -215,6 +222,8 @@ stock BouncePlayerTextDraw(
 * **`textHeight`:** Optional manual override for text bounding height. If set $> 0.0$, replaces automatic measurement.
 
 ### `BounceCirclePlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock BounceCirclePlayerTextDraw(
     playerid, 
@@ -239,6 +248,8 @@ Elastic perimeter reflection within a circular arena.
 * **`textHeight`:** Optional manual override for text bounding height.
 
 ### `OrbitPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock OrbitPlayerTextDraw(
     playerid, 
@@ -257,6 +268,8 @@ stock OrbitPlayerTextDraw(
 ```
 
 ### `WaveDriftPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock WaveDriftPlayerTextDraw(
     playerid, 
@@ -272,6 +285,8 @@ stock WaveDriftPlayerTextDraw(
 ```
 
 ### `PendulumPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock PendulumPlayerTextDraw(
     playerid, 
@@ -288,6 +303,8 @@ stock PendulumPlayerTextDraw(
 ```
 
 ### `VortexPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock VortexPlayerTextDraw(
     playerid, 
@@ -304,6 +321,8 @@ stock VortexPlayerTextDraw(
 ```
 
 ### `WaveMotionPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock WaveMotionPlayerTextDraw(
     playerid, 
@@ -322,6 +341,8 @@ stock WaveMotionPlayerTextDraw(
 Physical traveling sinusoidal wave arch across proportional font glyphs.
 
 ### `HopLetterPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock HopLetterPlayerTextDraw(
     playerid, 
@@ -429,6 +450,8 @@ stock ScannerSweepPlayerTextDraw(
 ```
 
 ### `LetterRainPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock LetterRainPlayerTextDraw(
     playerid, 
@@ -449,6 +472,8 @@ Pass `letterSpacing = 0.0` for automatic proportional font kerning.
 ## 5. Combat, Cinematics & HUD Functions
 
 ### `ShockwaveSlamPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock ShockwaveSlamPlayerTextDraw(
     playerid, 
@@ -463,6 +488,8 @@ stock ShockwaveSlamPlayerTextDraw(
 ```
 
 ### `ShakePlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock ShakePlayerTextDraw(
     playerid, 
@@ -476,6 +503,8 @@ stock ShakePlayerTextDraw(
 ```
 
 ### `FireworkPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock FireworkPlayerTextDraw(
     playerid, 
@@ -493,6 +522,8 @@ stock FireworkPlayerTextDraw(
 ```
 
 ### `LetterboxPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock LetterboxPlayerTextDraw(
     playerid, 
@@ -535,6 +566,8 @@ stock SonarPingPlayerTextDraw(
 ```
 
 ### `HologramPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock HologramPlayerTextDraw(
     playerid, 
@@ -548,6 +581,8 @@ stock HologramPlayerTextDraw(
 ```
 
 ### `ElectricArcPlayerTextDraw`
+> **open.mp only.** On SA-MP this function and its global twin do nothing and return `0`. See [Server Capability Constant](#server-capability-constant).
+
 ```pawn
 stock ElectricArcPlayerTextDraw(
     playerid, 
@@ -651,7 +686,9 @@ stock Spin3DPlayerTextDraw(
     duration = 0, 
     bool:loop = false,
     extra_id = 0, 
-    const callback[] = ""
+    const callback[] = "",
+    vehColour1 = -1,
+    vehColour2 = -1
 );
 ```
 
@@ -667,9 +704,20 @@ stock Hover3DPlayerTextDraw(
     duration = 0, 
     bool:loop = false,
     extra_id = 0, 
-    const callback[] = ""
+    const callback[] = "",
+    vehColour1 = -1,
+    vehColour2 = -1
 );
 ```
+
+* **`vehColour1`, `vehColour2`:** Optional vehicle colours, for vehicle models. `-1` (the default) leaves the textdraw's colours as they are. Any other value sets them before the effect starts, and they stay set afterwards; pass only one to use it for both. Without set colours, the client gives the vehicle new random colours every time it redraws the preview, which these effects do on every frame.
+
+```pawn
+Spin3DPlayerTextDraw(playerid, textid, .speedZ = 45.0, .vehColour1 = 3); // red, both colours
+```
+
+> [!NOTE]
+> These effects make the client redraw the preview on every frame. For about one frame after each redraw the client draws the textdraw without the preview, so the preview blinks while they run, and a visible box colour shows as a strip (a box colour with alpha 0 hides it). See [3D preview models](compatibility-and-safety.md#3-3d-preview-models-font-5).
 
 ---
 
@@ -689,6 +737,8 @@ FireworkTextDraw(Text:textid, const text[], ...);
 LetterboxTextDraw(Text:topBarTD, Text:bottomBarTD, Float:barHeight = 65.0, ...);
 StopTextDrawFX(Text:textid);
 ```
+
+The global twins of the motion effects (`SlideTextDraw`, `ShockwaveSlamTextDraw`, `LetterboxTextDraw` and the rest of the list in [Server Capability Constant](#server-capability-constant)) are open.mp only, like their PlayerTextDraw versions.
 
 > [!NOTE]
 > Standard native hooks are active: calling `TextDrawHideForAll(textid)` or `TextDrawDestroy(textid)` automatically stops any running animation and cleans up internal resources, maintaining complete parity with `PlayerTextDrawHide` and `PlayerTextDrawDestroy`. If `TextDrawHideForPlayer` is called on the last viewing player of an active animation, the animation timer is automatically stopped. Furthermore, starting a new global animation on a previously hidden textdraw automatically wakes it up for its target audience (all connected players if shown globally, or the specific player group if shown per-player), preventing repeated animations from running invisibly while strictly avoiding visibility leaks to other players.
@@ -794,9 +844,9 @@ public OnTextDrawFXFinish(Text:textid, fx_type, extra_id)
 ### Semantic Version Constants
 ```pawn
 #define TEXTDRAWFX_VERSION_MAJOR              2
-#define TEXTDRAWFX_VERSION_MINOR              2
+#define TEXTDRAWFX_VERSION_MINOR              3
 #define TEXTDRAWFX_VERSION_PATCH              0
-#define TEXTDRAWFX_VERSION_STRING             "2.2.0"
+#define TEXTDRAWFX_VERSION_STRING             "2.3.0"
 ```
 
 | Macro | Type | Description |
@@ -804,7 +854,48 @@ public OnTextDrawFXFinish(Text:textid, fx_type, extra_id)
 | `TEXTDRAWFX_VERSION_MAJOR` | `cell` | Major version number (breaking API changes). |
 | `TEXTDRAWFX_VERSION_MINOR` | `cell` | Minor version number (new backward-compatible features). |
 | `TEXTDRAWFX_VERSION_PATCH` | `cell` | Patch / maintenance revision number (bug fixes and optimizations). |
-| `TEXTDRAWFX_VERSION_STRING`| `string` | Complete semantic version string (`"2.2.0"`). |
+| `TEXTDRAWFX_VERSION_STRING`| `string` | Complete semantic version string (`"2.3.0"`). |
+
+### Server Capability Constant
+
+```pawn
+#define TDFX_MOTION_SUPPORTED   (1) // open.mp
+#define TDFX_MOTION_SUPPORTED   (0) // SA-MP 0.3.7 / 0.3.DL
+```
+
+Defined by the include, never by the script, and always defined: test it with `#if TDFX_MOTION_SUPPORTED`, not with `#if defined`. It is `1` when both `PlayerTextDrawSetPos` and `TextDrawSetPos` are declared (open.mp, or a SA-MP plugin that declares them, such as YSF; that last setup compiles cleanly but has not been tested in-game) and `0` otherwise.
+
+When it is `0`, these 34 functions still compile, but do nothing and return `0`, and every call outside `#if TDFX_MOTION_SUPPORTED` gives `warning 234: function is deprecated`:
+
+| Effect | PlayerTextDraw | Global TextDraw |
+| :--- | :--- | :--- |
+| Coordinate Slide | `SlidePlayerTextDraw` | `SlideTextDraw` |
+| DVD Box Bounce | `BouncePlayerTextDraw` | `BounceTextDraw` |
+| Circular Bounce | `BounceCirclePlayerTextDraw` | `BounceCircleTextDraw` |
+| Orbital Motion | `OrbitPlayerTextDraw` | `OrbitTextDraw` |
+| Trauma Screen Shake | `ShakePlayerTextDraw` | `ShakeTextDraw` |
+| Waveform Drift | `WaveDriftPlayerTextDraw` | `WaveDriftTextDraw` |
+| Firework Text | `FireworkPlayerTextDraw` | `FireworkTextDraw` |
+| Pendulum Swing | `PendulumPlayerTextDraw` | `PendulumTextDraw` |
+| Gravity Drop Slam | `GravityDropPlayerTextDraw` | `GravityDropTextDraw` |
+| Black Hole Vortex | `VortexPlayerTextDraw` | `VortexTextDraw` |
+| Cinematic Letterbox | `LetterboxPlayerTextDraw` | `LetterboxTextDraw` |
+| Falling Letter Rain | `LetterRainPlayerTextDraw` | `LetterRainTextDraw` |
+| Electric Arc Surge | `ElectricArcPlayerTextDraw` | `ElectricArcTextDraw` |
+| Sci-Fi Hologram | `HologramPlayerTextDraw` | `HologramTextDraw` |
+| Shockwave Impact Slam | `ShockwaveSlamPlayerTextDraw` | `ShockwaveSlamTextDraw` |
+| Traveling Wave Motion | `WaveMotionPlayerTextDraw` | `WaveMotionTextDraw` |
+| Letter Hopping Cascade | `HopLetterPlayerTextDraw` | `HopLetterTextDraw` |
+
+```pawn
+#if TDFX_MOTION_SUPPORTED
+    BouncePlayerTextDraw(playerid, textid, 3.2, 2.4, 40.0, 60.0, 600.0, 420.0, .loop = true);
+#else
+    RainbowPlayerTextDraw(playerid, textid, "~w~DVD", .loop = true);
+#endif
+```
+
+The library requires the Pawn compiler 3.10 or newer (`#error` otherwise).
 
 ### Compile-Time Configuration Constants
 
@@ -814,14 +905,16 @@ public OnTextDrawFXFinish(Text:textid, fx_type, extra_id)
 | `TDFX_MAX_CHAR_INSTANCES` | `16` | Maximum concurrent multi-character animation instances. |
 | `TDFX_MAX_CHAR_PARTS` | `32` | Maximum letters animated individually per character instance. |
 | `TDFX_MAX_FW_INSTANCES` | `16` | Maximum concurrent particle burst instances (Fireworks / Shockwaves). |
-| `TDFX_FW_PARTICLES` | `12` | Particles per firework or shockwave explosion instance. |
+| `TDFX_FW_PARTICLES` | `12` | Particles per firework or shockwave explosion instance (minimum `12`). |
 | `TDFX_MAX_TEXT` | `256` | Maximum character capacity for dynamic string buffers. |
 | `TDFX_MAX_TD` | `256` | Maximum PlayerTextDraw ID tracking capacity per player. |
-| `TDFX_MAX_GLOBAL_TD` | `2048` | Maximum Global TextDraw ID tracking capacity (`0` = disabled). |
+| `TDFX_MAX_GLOBAL_TD` | `2048` | Maximum Global TextDraw ID tracking capacity (`0` = disabled: see [Global tracking off](compatibility-and-safety.md#global-tracking-off-tdfx_max_global_td-0)). |
 | `TDFX_LETTERBOX_SCREEN_BOTTOM` | `480.0` | Screen bottom boundary coordinate for 21:9 letterbox black bars. |
 | `TDFX_LETTERBOX_ASCENT_OFFSET` | `35.8` | Font 1 vertical ascent padding calibration constant. |
 | `TDFX_FRAME_INTERVAL`| `40` | Internal physics interpolation tick frequency in milliseconds. |
 | `TDFX_MIN_INTERVAL`  | `30` | Minimum allowed timer tick rate protecting server performance. |
+
+`TDFX_MAX_FX`, `TDFX_MAX_TD`, `TDFX_MAX_CHAR_INSTANCES`, `TDFX_MAX_CHAR_PARTS` and `TDFX_MAX_FW_INSTANCES` must be at least `1`; a smaller value stops the build with an `#error` that names the define.
 
 ---
 

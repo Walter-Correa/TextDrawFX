@@ -19,7 +19,8 @@ It empowers Pawn developers to bring static GTA interfaces to life with **36+ di
 | **Aspect Ratio & Resolution** | Universal compensation for SA-MP's virtual $640 \times 480$ canvas across standard 4:3, 16:9 widescreen, and 21:9 ultrawide monitor displays. |
 | **Letterbox Symmetry** | Calibrated Font 1 vertical ascent offset ($35.8$ units) guaranteeing mathematically identical top and bottom cinema bars on any client screen resolution. |
 | **Font Kerning Engine** | Built-in proportional font metrics (`_TDFX_GetCharWidth`) ensuring multi-letter animations assemble with zero visual jumping or letter compression. |
-| **Cross-Platform Engine** | Automatic environment detection for open.mp (`_INC_open_mp`) and standard SA-MP (`0.3.7-R1` through `0.3.7-R5`). |
+| **Cross-Platform Engine** | Automatic environment detection for open.mp (`_INC_open_mp`) and SA-MP (`0.3.7` and `0.3.DL` includes). Effects that move a textdraw need open.mp: see [Requirements & Server Support](#requirements--server-support). |
+| **Compiler** | Pawn compiler **3.10 or newer** (the one shipped with open.mp, which also builds SA-MP scripts). The pawncc 3.2 bundled with SA-MP is not supported. |
 | **Tag-Safe Tokenizer** | Full embedded GTA color tag compatibility (`~r~`, `~y~`, `~w~`, etc.) across all 38 effects, preserving active formatting without tag splitting or corruption. |
 | **Global Player Isolation** | Intelligent per-player visibility tracking for Global TextDraws; animating a global textdraw shown to select players never bleeds onto others, and `TextDrawHideForPlayer` is fully respected across ticks. |
 | **Capacity Safeguards** | Built-in free slot validation (`TDFX_GetFreePlayerTDCount`) preventing crashes or partial glyph leaks when textdraw quotas are constrained. |
@@ -45,6 +46,45 @@ Comprehensive, modular guides and technical references are available in the [`do
 
 ---
 
+## Requirements & Server Support
+
+* **Compiler:** Pawn compiler **3.10 or newer**. The compiler shipped with open.mp also builds SA-MP scripts against the SA-MP includes. The pawncc 3.2 bundled with the SA-MP server package is **not supported**: the include stops with an `#error` that says so.
+* **open.mp:** every effect works.
+* **SA-MP 0.3.7 / 0.3.DL:** every effect works **except the 17 motion effects**, which move the textdraw on screen. SA-MP has no native to move an existing textdraw (`PlayerTextDrawSetPos` / `TextDrawSetPos`), so these are **open.mp only**:
+
+  | Effect | PlayerTextDraw | Global TextDraw |
+  | :--- | :--- | :--- |
+  | Coordinate Slide | `SlidePlayerTextDraw` | `SlideTextDraw` |
+  | DVD Box Bounce | `BouncePlayerTextDraw` | `BounceTextDraw` |
+  | Circular Bounce | `BounceCirclePlayerTextDraw` | `BounceCircleTextDraw` |
+  | Orbital Motion | `OrbitPlayerTextDraw` | `OrbitTextDraw` |
+  | Trauma Screen Shake | `ShakePlayerTextDraw` | `ShakeTextDraw` |
+  | Waveform Drift | `WaveDriftPlayerTextDraw` | `WaveDriftTextDraw` |
+  | Firework Text | `FireworkPlayerTextDraw` | `FireworkTextDraw` |
+  | Pendulum Swing | `PendulumPlayerTextDraw` | `PendulumTextDraw` |
+  | Gravity Drop Slam | `GravityDropPlayerTextDraw` | `GravityDropTextDraw` |
+  | Black Hole Vortex | `VortexPlayerTextDraw` | `VortexTextDraw` |
+  | Cinematic Letterbox | `LetterboxPlayerTextDraw` | `LetterboxTextDraw` |
+  | Falling Letter Rain | `LetterRainPlayerTextDraw` | `LetterRainTextDraw` |
+  | Electric Arc Surge | `ElectricArcPlayerTextDraw` | `ElectricArcTextDraw` |
+  | Sci-Fi Hologram | `HologramPlayerTextDraw` | `HologramTextDraw` |
+  | Shockwave Impact Slam | `ShockwaveSlamPlayerTextDraw` | `ShockwaveSlamTextDraw` |
+  | Traveling Wave Motion | `WaveMotionPlayerTextDraw` | `WaveMotionTextDraw` |
+  | Letter Hopping Cascade | `HopLetterPlayerTextDraw` | `HopLetterTextDraw` |
+
+* **What happens on SA-MP:** these functions still exist, so scripts keep compiling, but they do nothing and return `0` (no timer, no callback). A script that calls one gets a compile-time warning: `warning 234: function is deprecated ... TextDrawFX motion effect: needs open.mp to move a textdraw`.
+* **`TDFX_MOTION_SUPPORTED`:** always defined by the include, `1` when the motion effects are available and `0` when not. Use it to pick a fallback at compile time:
+
+```pawn
+#if TDFX_MOTION_SUPPORTED
+    SlidePlayerTextDraw(playerid, textid, .targetX = 320.0, .targetY = 360.0);
+#else
+    FadeInPlayerTextDraw(playerid, textid);
+#endif
+```
+
+---
+
 ## Quick Start & Installation
 
 ### 1. File Placement
@@ -55,16 +95,26 @@ Copy `TextDrawFX.inc` into your server development environment's include directo
 
 ### 2. Include in Your Script
 
-Include `TextDrawFX.inc` after `<a_samp>` or `<open.mp>`:
+Include `TextDrawFX.inc` after `<a_samp>` or `<open.mp>`, and build with the Pawn compiler 3.10 or newer:
 
 ```pawn
 #include <open.mp> // or <a_samp>
 #include <TextDrawFX>
 ```
 
+Include libraries that draw their own textdraws, such as ProgressBar, **before** `<TextDrawFX>`:
+
+```pawn
+#include <open.mp> // or <a_samp>
+#include <ProgressBar>
+#include <TextDrawFX>
+```
+
+TextDrawFX hooks the textdraw functions of the code included after it. A library included first calls the original natives directly, so its frequent updates (a bar redrawn several times a second) skip the hooks. The other order also works. See [Other Textdraw Libraries](docs/compatibility-and-safety.md#10-other-textdraw-libraries-include-order).
+
 ### 3. Basic Example
 
-Create an animated notification banner that slides onto the screen, pulses, and fades out:
+Create an animated notification banner that slides onto the screen (or fades in on SA-MP) and then fades out:
 
 ```pawn
 new PlayerText:gAlertTD[MAX_PLAYERS] = {PlayerText:INVALID_TEXT_DRAW, ...};
@@ -74,7 +124,8 @@ new PlayerText:gAlertTD[MAX_PLAYERS] = {PlayerText:INVALID_TEXT_DRAW, ...};
 
 public OnPlayerConnect(playerid)
 {
-    gAlertTD[playerid] = CreatePlayerTextDraw(playerid, -200.0, 360.0, "ZONE SECURED: LOS SANTOS");
+    // Created at its final position; on open.mp the slide starts it off-screen.
+    gAlertTD[playerid] = CreatePlayerTextDraw(playerid, 320.0, 360.0, "ZONE SECURED: LOS SANTOS");
     PlayerTextDrawAlignment(playerid, gAlertTD[playerid], 2);
     PlayerTextDrawFont(playerid, gAlertTD[playerid], 1);
     PlayerTextDrawLetterSize(playerid, gAlertTD[playerid], 0.45, 1.80);
@@ -86,9 +137,10 @@ public OnPlayerConnect(playerid)
     return 1;
 }
 
-public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
+public OnPlayerSpawn(playerid)
 {
-    // Slide into screen with Ease-Out Bounce
+#if TDFX_MOTION_SUPPORTED
+    // open.mp: slide into screen with Ease-Out Bounce
     PlayerTextDrawSetPos(playerid, gAlertTD[playerid], -200.0, 360.0);
     PlayerTextDrawShow(playerid, gAlertTD[playerid]);
 
@@ -101,6 +153,11 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
         .easing = TDFX_EASE_OUT_BOUNCE, 
         .extra_id = EVENT_ALERT_SLIDE
     );
+#else
+    // SA-MP: textdraws cannot move, so fade in where it was created
+    PlayerTextDrawShow(playerid, gAlertTD[playerid]);
+    FadeInPlayerTextDraw(playerid, gAlertTD[playerid], .duration = 1000, .extra_id = EVENT_ALERT_SLIDE);
+#endif
     return 1;
 }
 
@@ -122,7 +179,7 @@ public OnPlayerTextDrawFXFinish(playerid, PlayerText:textid, fx_type, extra_id)
 
 TextDrawFX comes bundled with a comprehensive interactive demonstration filterscript: **`FS_TextDrawFX_Demo.pwn`**.
 
-It provides an in-game GUI menu accessible via `/tdfx` or `/txdfx` allowing live testing of all 36 visual modes in real-time:
+It provides an in-game GUI menu accessible via `/tdfx` or `/txdfx` allowing live testing of all 36 visual modes in real-time. On SA-MP, the motion entries print a chat notice instead of running (they need open.mp):
 
 ```
 [Effect]                         [Description]                          [Status]
@@ -144,7 +201,7 @@ Waveform Drift                   Harmonic Dual-Sine Floating            -
 Dynamic Progress Fill            Smooth Box Bar Fill with Easing        -
 Cyberpunk Glitch                 Real-time Glyph Disturbance            -
 Firework Text                    Exploding Fragmentation FX             -
-3D Turntable Spin                Continuous 360 Rotation                -
+3D Turntable Spin                360 Rotation, Vehicle Colour Choice    -
 3D Floating Tilt                 Harmonic 3D Hover & Pitch              -
 Golden Shimmer                   Sweeping Chrome Highlight              -
 RGB Rainbow Wave                 Dynamic 8-Stage Flowing Wave           -
@@ -176,6 +233,27 @@ Chained Cutscene                 Automated 4-Stage Sequence             -
 
 <details>
 <summary>Show the version history</summary>
+
+### 2.3.0 - 19/12/2026
+* **SA-MP 0.3.7 / 0.3.DL support with the Pawn compiler 3.10:**
+  * The include now compiles with 0 errors and 0 warnings against the stock SA-MP 0.3.7 and 0.3.DL includes, as well as the open.mp includes. Fixed `error 029` (an `else` split from its `if` by `#if` guards), `error 035` / `warning 239` (`const` strings passed to SA-MP natives declared without `const`; TextDrawFX now copies them to a static buffer first, on SA-MP only) and `warning 204` (variables used only by open.mp code).
+  * Requires the Pawn compiler 3.10 or newer. Older compilers, such as the pawncc 3.2 bundled with SA-MP, stop with a clear `#error`.
+* **Motion effects are open.mp only:**
+  * Added the compile-time define `TDFX_MOTION_SUPPORTED`: `1` when textdraws can be moved (open.mp), `0` when not (SA-MP).
+  * The 17 effects that move a textdraw (`Slide`, `Bounce`, `BounceCircle`, `Orbit`, `Shake`, `WaveDrift`, `Firework`, `Pendulum`, `GravityDrop`, `Vortex`, `Letterbox`, `LetterRain`, `ElectricArc`, `Hologram`, `ShockwaveSlam`, `WaveMotion`, `HopLetter`) need `PlayerTextDrawSetPos` / `TextDrawSetPos`. On SA-MP, their PlayerTextDraw and Global TextDraw functions still exist but do nothing and return `0`, and calling one gives a compile-time `warning 234` (deprecated) that names `TDFX_MOTION_SUPPORTED`.
+  * `SonarPingPlayerTextDraw` / `SonarPingTextDraw` never move the textdraw and now also run on SA-MP, where they take the letter size kept by the `PlayerTextDrawLetterSize` / `TextDrawLetterSize` hooks.
+* **3D preview effects (`Spin3D`, `Hover3D`):**
+  * Added the optional parameters `vehColour1` / `vehColour2` to `Spin3DPlayerTextDraw`, `Spin3DTextDraw`, `Hover3DPlayerTextDraw` and `Hover3DTextDraw`. Without set colours the client gives a vehicle new random colours every time it redraws the preview, which these effects do on every frame; with them the colours stay fixed. The default `-1` keeps the previous behavior.
+  * Documented a client limit: every frame of these effects makes the client rebuild the preview. For about one frame it then draws the textdraw without the preview, so the preview blinks while they run, and a visible box colour shows as a strip (a box colour with alpha 0 hides it). See [3D preview models](docs/compatibility-and-safety.md#3-3d-preview-models-font-5).
+* **open.mp behavior unchanged:** apart from the new vehicle-colour parameters, the generated code is identical to 2.2.0 except for the version constants and debug line info (checked by comparing the compiler's assembly output).
+* **Fixes:**
+  * SA-MP: global textdraws now keep their font and box through new `TextDrawFont` / `TextDrawUseBox` hooks (SA-MP has no `TextDrawGetFont` / `TextDrawIsBox`), so `Spin3DTextDraw` and `Hover3DTextDraw` work there and the font checks of the other global effects see the real font. With the open.mp includes these hooks are not compiled.
+  * SA-MP: `Shimmer`, `WaveSweep` and `ScannerSweep` now colour the text. SA-MP's `strcmp` returns `0` when a string is empty, so the first colour tag was never written; the open.mp code is unchanged.
+  * `warning 213` (tag mismatch) in `WaveMotionTextDraw` and `HopLetterTextDraw` with the open.mp includes.
+  * `#define TDFX_MAX_GLOBAL_TD 0` (global tracking off) now compiles with 0 errors and 0 warnings on SA-MP and open.mp. Before, it gave `warning 203` / `warning 204` and an `error 017` once `ScannerSweepTextDraw` was used. Global effects now show and hide their textdraw for all players in this mode; before, that fallback was never reached and the frames were not shown. `TextDrawSetString` stays hooked without tracking. See [Global tracking off](docs/compatibility-and-safety.md#global-tracking-off-tdfx_max_global_td-0).
+  * Configuration limits that size arrays (`TDFX_MAX_FX`, `TDFX_MAX_TD`, `TDFX_MAX_CHAR_INSTANCES`, `TDFX_MAX_CHAR_PARTS`, `TDFX_MAX_FW_INSTANCES`) stop with a clear `#error` when set to `0`, and `TDFX_FW_PARTICLES` when set below `12`, instead of an `invalid array size` error.
+* **Demonstration Suite (`FS_TextDrawFX_Demo.pwn`):** compiles cleanly on SA-MP and open.mp; on SA-MP the motion entries print a chat notice instead of running. The 3D Turntable Spin entry now asks whether the vehicle keeps a fixed colour or random ones.
+* **Documentation:** compiler requirement, server support table, open.mp-only markers and `TDFX_MOTION_SUPPORTED` across the README and `docs/`. Recommended include order with other textdraw libraries such as ProgressBar: include them before `<TextDrawFX>` ([Other Textdraw Libraries](docs/compatibility-and-safety.md#10-other-textdraw-libraries-include-order)).
 
 ### 2.2.0 - 03/11/2026
 * **Massive Visual Effects Expansion (36+ Total FX):**

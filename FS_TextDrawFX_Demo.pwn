@@ -5,12 +5,12 @@
     animations, and transitions on SA-MP and Open.MP.
 
     Author:      Walter Correa
-    Version:     2.2.0
+    Version:     2.3.0
     Repository:  https://github.com/Walter-Correa/TextDrawFX
     License:     Mozilla Public License 2.0 (MPL-2.0)
 
     Dependencies:
-    - TextDrawFX (TextDrawFX.inc v2.2.0)
+    - TextDrawFX (TextDrawFX.inc v2.3.0)
 ================================================================================
 */
 
@@ -53,7 +53,18 @@
 	#define TDFX_DLG_TABLIST (5)
 #endif
 
+#if defined PlayerTextDrawSetPreviewVehicleColours
+	#define TDFX_DEMO_VEHCOL PlayerTextDrawSetPreviewVehicleColours
+#else
+	#define TDFX_DEMO_VEHCOL PlayerTextDrawSetPreviewVehCol
+#endif
+
 #define DIALOG_TDFX_MENU           (29500)
+#define DIALOG_TDFX_VEHCOL         (29501)
+
+// Vehicle colours offered by the 3D Turntable Spin demo, in the order of its colour dialog.
+// -1 = random: the client gives the vehicle new colours every time it redraws the preview, which the spin does every frame.
+static const gDemoVehColour[] = {-1, 0, 1, 2, 3, 6, 126};
 
 // Chat Color Palette
 #define COLOR_TDFX_TAG             "{3498DB}[TextDrawFX]{FFFFFF} "
@@ -341,7 +352,7 @@ stock ShowTDFXMenu(playerid)
 		{FFFFFF}Dynamic Progress Fill\tSmooth Box Bar Fill with Easing\t%s\n\
 		{FFFFFF}Cyberpunk Glitch\tReal-time Glyph Disturbance\t%s\n\
 		{FFFFFF}Firework Text\tExploding Fragmentation FX\t%s\n\
-		{FFFFFF}3D Turntable Spin\tContinuous 360 Rotation\t%s\n\
+		{FFFFFF}3D Turntable Spin\t360 Rotation, Vehicle Colour Choice\t%s\n\
 		{FFFFFF}3D Floating Tilt\tHarmonic 3D Hover & Pitch\t%s\n\
 		{FFFFFF}Golden Shimmer\tSweeping Chrome Highlight\t%s\n\
 		{FFFFFF}RGB Rainbow Wave\tDynamic 8-Stage Flowing Wave\t%s\n\
@@ -404,6 +415,7 @@ stock ShowTDFXMenu(playerid)
 		(current == PREVIEW_CHAIN)       ? ("{2ECC71}(Active)") : ("{7F8C8D}-")
 	);
 
+	#if defined SAMP_CONST_CORRECT
 	ShowPlayerDialog(
 		playerid, 
 		DIALOG_TDFX_MENU, 
@@ -413,6 +425,20 @@ stock ShowTDFXMenu(playerid)
 		"Select", 
 		"Close"
 	);
+	#else
+	// Stock SA-MP includes declare these parameters without const.
+	static sCaption[] = "{3498DB}TextDrawFX {FFFFFF}v" TEXTDRAWFX_VERSION_STRING " - Demonstration Suite";
+	static sSelect[] = "Select", sClose[] = "Close";
+	ShowPlayerDialog(
+		playerid, 
+		DIALOG_TDFX_MENU, 
+		TDFX_DEMO_DLG_STYLE TDFX_DLG_TABLIST, 
+		sCaption, 
+		sDialogContent, 
+		sSelect, 
+		sClose
+	);
+	#endif
 	return 1;
 }
 
@@ -589,8 +615,8 @@ stock Start_Pulse(playerid)
 
 stock Start_Slide(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Coordinate slide motion requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Coordinate slide motion moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 140.0, 365.0);
 		PlayerTextDrawSetString(playerid, gSlideTD[playerid], "~y~SLIDE MOTION~w~ (EASE OUT QUAD)");
@@ -671,7 +697,12 @@ stock Start_Blink(playerid)
 		.duration = 4500
 	);
 
+	#if defined SAMP_CONST_CORRECT
 	SetTimerEx("TDFX_OnBlinkFinish", 4500, false, "i", playerid);
+	#else
+	static timerFunc[] = "TDFX_OnBlinkFinish";
+	SetTimerEx(timerFunc, 4500, false, "i", playerid);
+	#endif
 
 	gActivePreview[playerid] = PREVIEW_BLINK;
 	SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Visibility Blink started (500ms intervals)...");
@@ -705,7 +736,12 @@ stock Start_Typewriter(playerid)
 		.extra_id = EVENT_PREVIEW_TYPEWRITER
 	);
 
+	#if defined SAMP_CONST_CORRECT
 	SetTimerEx("TDFX_OnTypewriterFinish", 4500, false, "i", playerid);
+	#else
+	static timerFunc[] = "TDFX_OnTypewriterFinish";
+	SetTimerEx(timerFunc, 4500, false, "i", playerid);
+	#endif
 
 	gActivePreview[playerid] = PREVIEW_TYPEWRITER;
 	SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Cinematic Typewriter started...");
@@ -724,8 +760,8 @@ public TDFX_OnTypewriterFinish(playerid)
 
 stock Start_Bounce(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "2D Physics Bounce requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "2D Physics Bounce moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 320.0, 365.0);
 		PlayerTextDrawSetString(playerid, gSlideTD[playerid], "~y~[DVD]~w~ TEXTDRAWFX");
@@ -757,8 +793,8 @@ stock Start_Bounce(playerid)
 
 stock Start_BounceCircle(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Circular Perimeter Bounce requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Circular Perimeter Bounce moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 345.0, 370.0);
 		PlayerTextDrawSetString(playerid, gSlideTD[playerid], "~r~[O]~w~ BOUNCE");
@@ -790,8 +826,8 @@ stock Start_BounceCircle(playerid)
 
 stock Start_Orbit(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Orbital Motion requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Orbital Motion moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 320.0, 385.0);
 		PlayerTextDrawSetString(playerid, gSlideTD[playerid], "~b~* ~w~ORBITAL PATH~b~ *");
@@ -821,8 +857,8 @@ stock Start_Orbit(playerid)
 
 stock Start_Shake(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Trauma Screen Shake requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Trauma Screen Shake moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 365.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "~r~CRITICAL IMPACT: TRAUMA SHAKE");
@@ -871,8 +907,8 @@ stock Start_Neon(playerid)
 
 stock Start_Wave(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Waveform Floating Drift requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Waveform Floating Drift moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 365.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "~b~HARMONIC WAVE DRIFT");
@@ -974,8 +1010,8 @@ static stock gFwPattern[MAX_PLAYERS] = {0, ...};
 
 stock Start_Firework(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Firework Text requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Firework Text moves the textdraw and requires open.mp.");
 	#else
 		new currentPattern = gFwPattern[playerid];
 		// Cycle patterns for successive tests: 0=Sphere, 1=Fan, 2=Rocket, 3=Ring, 4=Fountain
@@ -1018,14 +1054,41 @@ stock Start_Firework(playerid)
 }
 
 
-stock Start_Spin3D(playerid)
+stock ShowVehColourMenu(playerid)
+{
+	// Stock SA-MP includes declare the dialog strings without const, so they are passed as arrays.
+	static sCaption[] = "{3498DB}3D Turntable Spin {FFFFFF}- Vehicle Colour";
+	static sList[] = "Random {7F8C8D}(new colours every time the client redraws the preview)\n\
+{FFFFFF}Fixed: Black\n\
+{FFFFFF}Fixed: White\n\
+{FFFFFF}Fixed: Blue\n\
+{FFFFFF}Fixed: Red\n\
+{FFFFFF}Fixed: Yellow\n\
+{FFFFFF}Fixed: Pink";
+	static sStart[] = "Start", sBack[] = "Back";
+	ShowPlayerDialog(playerid, DIALOG_TDFX_VEHCOL, TDFX_DEMO_DLG_STYLE DIALOG_STYLE_LIST, sCaption, sList, sStart, sBack);
+	return 1;
+}
+
+stock Start_Spin3D(playerid, vehColour = -1)
 {
 	PlayerTextDrawSetPreviewModel(playerid, gPreviewModelTD[playerid], 411);
 	PlayerTextDrawSetPreviewRot(playerid, gPreviewModelTD[playerid], -15.0, 0.0, -45.0, 1.0);
+	// A colour fixed by an earlier run stays on the textdraw: go back to random (-1) when none was chosen.
+	if (vehColour == -1) TDFX_DEMO_VEHCOL(playerid, gPreviewModelTD[playerid], -1, -1);
 	PlayerTextDrawShow(playerid, gPreviewModelTD[playerid]);
-	Spin3DPlayerTextDraw(playerid, gPreviewModelTD[playerid], .speedZ = 50.0, .zoom = 1.0, .duration = 0, .extra_id = EVENT_PREVIEW_SPIN3D);
+	Spin3DPlayerTextDraw(playerid, gPreviewModelTD[playerid], .speedZ = 50.0, .zoom = 1.0, .duration = 0, .extra_id = EVENT_PREVIEW_SPIN3D, .vehColour1 = vehColour);
 	gActivePreview[playerid] = PREVIEW_SPIN3D;
-	SendClientMessage(playerid, -1, COLOR_TDFX_TAG "3D Turntable Spin started (Smooth continuous 360 rotation)...");
+	if (vehColour == -1)
+	{
+		SendClientMessage(playerid, -1, COLOR_TDFX_TAG "3D Turntable Spin started with random vehicle colours (they change every time the client redraws the preview)...");
+	}
+	else
+	{
+		new msg[144];
+		format(msg, sizeof msg, COLOR_TDFX_TAG "3D Turntable Spin started with fixed vehicle colour %d...", vehColour);
+		SendClientMessage(playerid, -1, msg);
+	}
 	return 1;
 }
 
@@ -1095,8 +1158,8 @@ stock Start_Slot(playerid)
 
 stock Start_Pendulum(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Pendulum Swing requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Pendulum Swing moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 320.0, 260.0);
 		PlayerTextDrawSetString(playerid, gSlideTD[playerid], "PENDULUM PHYSICS");
@@ -1115,8 +1178,8 @@ stock Start_Pendulum(playerid)
 
 stock Start_Slam(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Gravity Drop requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Gravity Drop moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 40.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "HEAVY SLAM IMPACT!");
@@ -1135,8 +1198,8 @@ stock Start_Slam(playerid)
 
 stock Start_Vortex(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Black Hole Vortex requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Black Hole Vortex moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 440.0, 360.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "BLACK HOLE VORTEX");
@@ -1155,22 +1218,26 @@ stock Start_Vortex(playerid)
 
 stock Start_Letterbox(playerid)
 {
-	LetterboxPlayerTextDraw(playerid, gTopBarTD[playerid], gBottomBarTD[playerid], .barHeight = 65.0, .duration = 1500, .reverse = false, .extra_id = EVENT_PREVIEW_LETTERBOX);
-	#if defined PlayerTextDrawSetPos
-		PlayerTextDrawSetPos(playerid, gSubtitleTD[playerid], 320.0, 340.0);
-	#endif
-	PlayerTextDrawSetString(playerid, gSubtitleTD[playerid], "CHAPTER 1: THE EVOLUTION OF TEXTDRAWFX");
-	PlayerTextDrawLetterSize(playerid, gSubtitleTD[playerid], 0.32, 1.40);
-	PlayerTextDrawColor(playerid, gSubtitleTD[playerid], 0xFFFFFFFF);
-	PlayerTextDrawUseBox(playerid, gSubtitleTD[playerid], true);
-	PlayerTextDrawBoxColor(playerid, gSubtitleTD[playerid], 0x000000BB);
-	PlayerTextDrawTextSize(playerid, gSubtitleTD[playerid], 20.0, 520.0);
-	PlayerTextDrawSetOutline(playerid, gSubtitleTD[playerid], 1);
-	PlayerTextDrawShow(playerid, gSubtitleTD[playerid]);
-	FadeInPlayerTextDraw(playerid, gSubtitleTD[playerid], .duration = 1500, .fadeBox = true, .targetAlpha = 255);
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Cinematic Letterbox moves the textdraw and requires open.mp.");
+	#else
+		LetterboxPlayerTextDraw(playerid, gTopBarTD[playerid], gBottomBarTD[playerid], .barHeight = 65.0, .duration = 1500, .reverse = false, .extra_id = EVENT_PREVIEW_LETTERBOX);
+		#if defined PlayerTextDrawSetPos
+			PlayerTextDrawSetPos(playerid, gSubtitleTD[playerid], 320.0, 340.0);
+		#endif
+		PlayerTextDrawSetString(playerid, gSubtitleTD[playerid], "CHAPTER 1: THE EVOLUTION OF TEXTDRAWFX");
+		PlayerTextDrawLetterSize(playerid, gSubtitleTD[playerid], 0.32, 1.40);
+		PlayerTextDrawColor(playerid, gSubtitleTD[playerid], 0xFFFFFFFF);
+		PlayerTextDrawUseBox(playerid, gSubtitleTD[playerid], true);
+		PlayerTextDrawBoxColor(playerid, gSubtitleTD[playerid], 0x000000BB);
+		PlayerTextDrawTextSize(playerid, gSubtitleTD[playerid], 20.0, 520.0);
+		PlayerTextDrawSetOutline(playerid, gSubtitleTD[playerid], 1);
+		PlayerTextDrawShow(playerid, gSubtitleTD[playerid]);
+		FadeInPlayerTextDraw(playerid, gSubtitleTD[playerid], .duration = 1500, .fadeBox = true, .targetAlpha = 255);
 
-	gActivePreview[playerid] = PREVIEW_LETTERBOX;
-	SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Cinematic Letterbox started (21:9 Widescreen bars sliding in)...");
+		gActivePreview[playerid] = PREVIEW_LETTERBOX;
+		SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Cinematic Letterbox started (21:9 Widescreen bars sliding in)...");
+	#endif
 	return 1;
 }
 
@@ -1179,27 +1246,27 @@ public OnDemoCinematicHoldEnd(playerid)
 {
 	if (!IsPlayerConnected(playerid) || gActivePreview[playerid] != PREVIEW_LETTERBOX) return 0;
 	FadeOutPlayerTextDraw(playerid, gSubtitleTD[playerid], .duration = 1200, .autoHide = true);
-	LetterboxPlayerTextDraw(playerid, gTopBarTD[playerid], gBottomBarTD[playerid], .barHeight = 65.0, .duration = 1500, .reverse = true, .extra_id = EVENT_PREVIEW_LETTERBOX_EXIT);
+	#if TDFX_MOTION_SUPPORTED
+		LetterboxPlayerTextDraw(playerid, gTopBarTD[playerid], gBottomBarTD[playerid], .barHeight = 65.0, .duration = 1500, .reverse = true, .extra_id = EVENT_PREVIEW_LETTERBOX_EXIT);
+	#endif
 	return 1;
 }
 
 stock Start_Sonar(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Sonar Echo Ping requires open.mp or the YSF plugin.");
-	#else
+	#if defined PlayerTextDrawSetPos
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 320.0, 360.0);
-		PlayerTextDrawSetString(playerid, gSlideTD[playerid], "(( RADAR PING ))");
-		PlayerTextDrawLetterSize(playerid, gSlideTD[playerid], 0.45, 1.80);
-		PlayerTextDrawColor(playerid, gSlideTD[playerid], 0x2ECC71FF);
-		PlayerTextDrawBoxColor(playerid, gSlideTD[playerid], 0x000000BB);
-		PlayerTextDrawTextSize(playerid, gSlideTD[playerid], 500.0, 260.0);
-		PlayerTextDrawShow(playerid, gSlideTD[playerid]);
-
-		SonarPingPlayerTextDraw(playerid, gSlideTD[playerid], 320.0, 360.0, .maxRadius = 140.0, .pulseCount = 3, .pulseDuration = 1300, .extra_id = EVENT_PREVIEW_SONAR);
-		gActivePreview[playerid] = PREVIEW_SONAR;
-		SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Sonar Echo Ping started (Submarine acoustic pulse & wave decay)...");
 	#endif
+	PlayerTextDrawSetString(playerid, gSlideTD[playerid], "(( RADAR PING ))");
+	PlayerTextDrawLetterSize(playerid, gSlideTD[playerid], 0.45, 1.80);
+	PlayerTextDrawColor(playerid, gSlideTD[playerid], 0x2ECC71FF);
+	PlayerTextDrawBoxColor(playerid, gSlideTD[playerid], 0x000000BB);
+	PlayerTextDrawTextSize(playerid, gSlideTD[playerid], 500.0, 260.0);
+	PlayerTextDrawShow(playerid, gSlideTD[playerid]);
+
+	SonarPingPlayerTextDraw(playerid, gSlideTD[playerid], 320.0, 360.0, .maxRadius = 140.0, .pulseCount = 3, .pulseDuration = 1300, .extra_id = EVENT_PREVIEW_SONAR);
+	gActivePreview[playerid] = PREVIEW_SONAR;
+	SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Sonar Echo Ping started (Submarine acoustic pulse & wave decay)...");
 	return 1;
 }
 
@@ -1223,8 +1290,8 @@ stock Start_WaveSweep(playerid)
 
 stock Start_LetterRain(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Letter Rain requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Letter Rain moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 360.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "VICTORY ROYALE");
@@ -1261,8 +1328,8 @@ stock Start_Scanner(playerid)
 
 stock Start_Electric(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Electric Arc requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Electric Arc moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSubtitleTD[playerid], 320.0, 340.0);
 		PlayerTextDrawSetString(playerid, gSubtitleTD[playerid], "HIGH VOLTAGE GRID OVERLOAD");
@@ -1298,8 +1365,8 @@ stock Start_SplitFlap(playerid)
 
 stock Start_Hologram(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Hologram requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Hologram moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gSubtitleTD[playerid], 320.0, 340.0);
 		PlayerTextDrawSetString(playerid, gSubtitleTD[playerid], "HOLO-COMMS: TRANSMISSION INCOMING");
@@ -1317,8 +1384,8 @@ stock Start_Hologram(playerid)
 
 stock Start_Shockwave(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Shockwave Slam requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Shockwave Slam moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 360.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "IMPACT SLAM");
@@ -1337,8 +1404,8 @@ stock Start_Shockwave(playerid)
 
 stock Start_WaveMotion(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Wave Motion requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Wave Motion moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 360.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "OCEAN WAVE MOTION");
@@ -1357,8 +1424,8 @@ stock Start_WaveMotion(playerid)
 
 stock Start_HopLetter(playerid)
 {
-	#if !defined PlayerTextDrawSetPos
-		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Hop Letter requires open.mp or the YSF plugin.");
+	#if !TDFX_MOTION_SUPPORTED
+		SendClientMessage(playerid, -1, COLOR_TDFX_WARN "Hop Letter moves the textdraw and requires open.mp.");
 	#else
 		PlayerTextDrawSetPos(playerid, gTitleTD[playerid], 320.0, 360.0);
 		PlayerTextDrawSetString(playerid, gTitleTD[playerid], "BOUNCING HOP LETTERS");
@@ -1401,7 +1468,7 @@ stock Start_Chain(playerid)
 	PlayerTextDrawColor(playerid, gSlideTD[playerid], 0xFFFFFFFF);
 	PlayerTextDrawBoxColor(playerid, gSlideTD[playerid], 0x111111DD);
 
-	#if defined PlayerTextDrawSetPos
+	#if TDFX_MOTION_SUPPORTED
 		PlayerTextDrawSetPos(playerid, gSlideTD[playerid], 140.0, 365.0);
 		PlayerTextDrawShow(playerid, gSlideTD[playerid]);
 		SlidePlayerTextDraw(
@@ -1568,7 +1635,12 @@ public OnPlayerTextDrawFXFinish(playerid, PlayerText:textid, fx_type, extra_id)
 
 		case EVENT_PREVIEW_LETTERBOX:
 		{
+			#if defined SAMP_CONST_CORRECT
 			SetTimerEx("OnDemoCinematicHoldEnd", 4500, false, "i", playerid);
+			#else
+			static timerFunc[] = "OnDemoCinematicHoldEnd";
+			SetTimerEx(timerFunc, 4500, false, "i", playerid);
+			#endif
 			SendClientMessage(playerid, -1, COLOR_TDFX_TAG "Cinematic scene active (Displaying for 4.5s)...");
 		}
 
@@ -1839,6 +1911,13 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 			return 1;
 		}
 
+		// The 3D Turntable Spin shows a vehicle: ask for its colour first (the running preview keeps going until then)
+		if (listitem == PREVIEW_SPIN3D)
+		{
+			ShowVehColourMenu(playerid);
+			return 1;
+		}
+
 		// If activating a new preview while another is running -> Stop the previous one first
 		StopCurrentPreview(playerid, false);
 
@@ -1863,7 +1942,6 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 			case PREVIEW_PROGRESS:    Start_Progress(playerid);
 			case PREVIEW_GLITCH:      Start_Glitch(playerid);
 			case PREVIEW_FIREWORK:    Start_Firework(playerid);
-			case PREVIEW_SPIN3D:      Start_Spin3D(playerid);
 			case PREVIEW_HOVER3D:     Start_Hover3D(playerid);
 			case PREVIEW_SHIMMER:     Start_Shimmer(playerid);
 			case PREVIEW_RAINBOW:     Start_Rainbow(playerid);
@@ -1887,6 +1965,16 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 		}
 
 		// Reopen menu to immediately reflect the updated (Active) tag
+		ShowTDFXMenu(playerid);
+		return 1;
+	}
+	if (dialogid == DIALOG_TDFX_VEHCOL)
+	{
+		if (response && listitem >= 0 && listitem < sizeof gDemoVehColour)
+		{
+			StopCurrentPreview(playerid, false);
+			Start_Spin3D(playerid, gDemoVehColour[listitem]);
+		}
 		ShowTDFXMenu(playerid);
 		return 1;
 	}

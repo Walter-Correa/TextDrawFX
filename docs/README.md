@@ -22,10 +22,12 @@ Find immediate guidance based on your development goal:
 * **I am installing TextDrawFX on a new or existing server:**
   * Follow the [Installation & Setup Guide](getting-started.md#1-prerequisites--installation).
   * Check [Compile-Time Configuration Defines](getting-started.md#3-compile-time-configuration-defines) to tune slot limits.
+  * Using other textdraw libraries such as ProgressBar: see [Other Textdraw Libraries](compatibility-and-safety.md#10-other-textdraw-libraries-include-order) for the include order.
 * **I want to create smooth screen transitions or subtitles:**
   * Read [True Alpha Fading & Cross-Fade](effects-catalog.md#1-true-alpha-fade-in--fade-out).
   * Read [Cinematic 21:9 Letterbox Widescreen Bars](effects-catalog.md#26-cinematic-219-letterbox).
-* **I want physical text movement across the screen:**
+* **I want physical text movement across the screen (open.mp only):**
+  * Read [Server Support: open.mp and SA-MP](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp).
   * Read [Sinusoidal Wave Motion Arch](effects-catalog.md#35-sinusoidal-wave-motion).
   * Read [Letter Hopping Cascade](effects-catalog.md#36-letter-hopping-cascade).
   * Read [Coordinate Sliding with Penner Easing](effects-catalog.md#6-coordinate-sliding-motion).
@@ -51,7 +53,7 @@ Find immediate guidance based on your development goal:
 * **Universal Dual API Parity:** Every single effect is mirrored with 100% feature parity for both **PlayerTextDraws** (`PlayerText:textid`) and **Global TextDraws** (`Text:textid`).
 * **Zero External Dependencies:** Completely standalone Pawn library. No third-party plugins, streamers, or external dynamic libraries are required.
 * **Aspect-Ratio & Multi-Resolution Independence:** Full mathematical compensation for SA-MP's virtual $640 \times 480$ canvas, ensuring that letterbox bars, particle bursts, and font kerning render identically across standard 4:3, 16:9 widescreen, and 21:9 ultrawide monitors.
-* **Full Open.MP & SA-MP Cross-Compatibility:** Automatic compile-time environment detection with support for both legacy SA-MP (`0.3.7-R1` through `0.3.7-R5`) and modern open.mp native repositioning and color getters.
+* **Full Open.MP & SA-MP Cross-Compatibility:** Automatic compile-time environment detection for SA-MP (`0.3.7` and `0.3.DL` includes) and open.mp. Requires the Pawn compiler 3.10 or newer. The 17 effects that move a textdraw need open.mp's native repositioning; on SA-MP they return `0`, and `TDFX_MOTION_SUPPORTED` tells scripts at compile time (see [Server Support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 
 ---
 

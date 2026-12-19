@@ -9,6 +9,9 @@ TextDrawFX features **36+ distinct visual animation and cinematic modes**. This 
 > * All 38 effect functions support the universal `bool:loop = false` parameter. Once activated with `loop = true`, effects cycle continuously until manually deactivated with `StopPlayerTextDrawFX` or `StopTextDrawFX`.
 > * All visual and multi-character text animations fully support embedded SA-MP color tags (`~r~`, `~y~`, `~w~`, `~b~`, `~g~`, `~p~`, etc.) without stripping, corrupting, or losing tags during or after animation completion.
 
+> [!IMPORTANT]
+> **Server support:** the 17 effects marked *open.mp only* move the textdraw on screen, which needs `PlayerTextDrawSetPos` / `TextDrawSetPos`. SA-MP 0.3.7 and 0.3.DL have neither, so there these functions do nothing, return `0`, and give a compile-time `warning 234` (deprecated). Every other effect works on both servers. Check `TDFX_MOTION_SUPPORTED` (`1` or `0`) to pick a fallback at compile time; see the [server support guide](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp).
+
 
 ## Catalog Index by Category
 
@@ -20,15 +23,15 @@ TextDrawFX features **36+ distinct visual animation and cinematic modes**. This 
   * [5. 8-Stage RGB Rainbow Wave](#5-8-stage-rgb-rainbow-wave)
   * [6. Classic Visibility Blink](#6-classic-visibility-blink)
 * [Category 2: Physical Motion & Kinematics](#category-2-physical-motion--kinematics)
-  * [7. Coordinate Slide with Penner Easing](#7-coordinate-slide-with-penner-easing)
-  * [8. 2D Bounding Box Reflection (DVD Screensaver)](#8-2d-bounding-box-reflection-dvd-screensaver)
-  * [9. Elastic Circular Arena Bounce](#9-elastic-circular-arena-bounce)
-  * [10. Continuous Orbital Elliptical Motion](#10-continuous-orbital-elliptical-motion)
-  * [11. Harmonic Dual-Sine Waveform Drift](#11-harmonic-dual-sine-waveform-drift)
-  * [12. Damped Gravity Pendulum Swing](#12-damped-gravity-pendulum-swing)
-  * [13. Black Hole Spiral Vortex Suction](#13-black-hole-spiral-vortex-suction)
-  * [14. Sinusoidal Traveling Wave Motion](#14-sinusoidal-traveling-wave-motion)
-  * [15. Letter Hopping Cascade](#15-letter-hopping-cascade)
+  * [7. Coordinate Slide with Penner Easing](#7-coordinate-slide-with-penner-easing) *(open.mp only)*
+  * [8. 2D Bounding Box Reflection (DVD Screensaver)](#8-2d-bounding-box-reflection-dvd-screensaver) *(open.mp only)*
+  * [9. Elastic Circular Arena Bounce](#9-elastic-circular-arena-bounce) *(open.mp only)*
+  * [10. Continuous Orbital Elliptical Motion](#10-continuous-orbital-elliptical-motion) *(open.mp only)*
+  * [11. Harmonic Dual-Sine Waveform Drift](#11-harmonic-dual-sine-waveform-drift) *(open.mp only)*
+  * [12. Damped Gravity Pendulum Swing](#12-damped-gravity-pendulum-swing) *(open.mp only)*
+  * [13. Black Hole Spiral Vortex Suction](#13-black-hole-spiral-vortex-suction) *(open.mp only)*
+  * [14. Sinusoidal Traveling Wave Motion](#14-sinusoidal-traveling-wave-motion) *(open.mp only)*
+  * [15. Letter Hopping Cascade](#15-letter-hopping-cascade) *(open.mp only)*
 * [Category 3: Text Reveal, Decryption & Glyphs](#category-3-text-reveal-decryption--glyphs)
   * [16. Cinematic Typewriter](#16-cinematic-typewriter)
   * [17. Cyberpunk Matrix Glyph Decrypt](#17-cyberpunk-matrix-glyph-decrypt)
@@ -36,21 +39,21 @@ TextDrawFX features **36+ distinct visual animation and cinematic modes**. This 
   * [19. Casino Mechanical Slot Machine](#19-casino-mechanical-slot-machine)
   * [20. Split-Flap Mechanical Airport Board](#20-split-flap-mechanical-airport-board)
   * [21. Scanner Laser Sweep (KITT / Cylon)](#21-scanner-laser-sweep-kitt--cylon)
-  * [22. Falling Letter Rain Assembly](#22-falling-letter-rain-assembly)
+  * [22. Falling Letter Rain Assembly](#22-falling-letter-rain-assembly) *(open.mp only)*
   * [23. Traveling Wave Tag Sweep](#23-traveling-wave-tag-sweep)
 * [Category 4: Combat, Cinematics & HUD FX](#category-4-combat-cinematics--hud-fx)
-  * [24. 3D Shockwave Impact Slam](#24-3d-shockwave-impact-slam)
-  * [25. Combat Trauma Screen Shake](#25-combat-trauma-screen-shake)
-  * [26. Firework Fragmentation Text Explosion](#26-firework-fragmentation-text-explosion)
-  * [27. 21:9 Widescreen Cinematic Letterbox](#27-219-widescreen-cinematic-letterbox)
+  * [24. 3D Shockwave Impact Slam](#24-3d-shockwave-impact-slam) *(open.mp only)*
+  * [25. Combat Trauma Screen Shake](#25-combat-trauma-screen-shake) *(open.mp only)*
+  * [26. Firework Fragmentation Text Explosion](#26-firework-fragmentation-text-explosion) *(open.mp only)*
+  * [27. 21:9 Widescreen Cinematic Letterbox](#27-219-widescreen-cinematic-letterbox) *(open.mp only)*
   * [28. Submarine Sonar Acoustic Echo Ping](#28-submarine-sonar-acoustic-echo-ping)
-  * [29. Sci-Fi Hologram Projection Beam](#29-sci-fi-hologram-projection-beam)
-  * [30. Short-Circuit Electric Arc Surge](#30-short-circuit-electric-arc-surge)
+  * [29. Sci-Fi Hologram Projection Beam](#29-sci-fi-hologram-projection-beam) *(open.mp only)*
+  * [30. Short-Circuit Electric Arc Surge](#30-short-circuit-electric-arc-surge) *(open.mp only)*
   * [31. Heartbeat Sine Wave Pulse](#31-heartbeat-sine-wave-pulse)
   * [32. Elastic Dimension Scaling](#32-elastic-dimension-scaling)
   * [33. Animated Numeric Counter](#33-animated-numeric-counter)
   * [34. Dynamic Native Box Progress Fill](#34-dynamic-native-box-progress-fill)
-  * [35. Freefall Gravity Drop Slam](#35-freefall-gravity-drop-slam)
+  * [35. Freefall Gravity Drop Slam](#35-freefall-gravity-drop-slam) *(open.mp only)*
 * [Category 5: 3D Preview Model Animations (Font 5)](#category-5-3d-preview-model-animations-font-5)
   * [36. 3D Turntable Spin](#36-3d-turntable-spin)
   * [37. Harmonic 3D Hover & Pitch Tilt](#37-harmonic-3d-hover--pitch-tilt)
@@ -113,6 +116,7 @@ BlinkPlayerTextDraw(playerid, textid, .interval = 400, .duration = 3200);
 ### 7. Coordinate Slide with Penner Easing
 Moves a textdraw smoothly between screen coordinates $(X_1, Y_1) \to (X_2, Y_2)$ using Robert Penner's mathematical easing curves (`Linear`, `Ease-In Quad`, `Ease-Out Quad`, `Ease-In-Out Quad`, `Ease-Out Bounce`).
 * **Functions:** `SlidePlayerTextDraw`, `SlideTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 SlidePlayerTextDraw(playerid, textid, .targetX = 320.0, .targetY = 360.0, .duration = 1000, .easing = TDFX_EASE_OUT_BOUNCE);
 ```
@@ -123,6 +127,7 @@ Authentic 2D kinematic physics simulation of an object gliding inside screen bou
 * **Automatic Dimension Compensation:** Exact visual bounds are measured automatically based on font character tables, outline dilation, box sizing (`UseBox`), and alignment (Left, Center, Right). Effective reflection boundaries are clamped (`effMinX = minX + leftOff`, `effMaxX = maxX - rightOff`, `effMinY = minY + topOff`, `effMaxY = maxY - bottomOff`), ensuring that the visual text never clips beyond screen or arena limits on any edge.
 * **Corner Hit Detection:** Proximity calculations (`cornerTol = (|vx| + |vy|) * 1.5`) detect when the TextDraw reaches one of the 4 exact screen corners. Upon a corner strike, it reflects both axes simultaneously, triggers celebratory audio chime `1057`, and shifts to the next vibrant DVD color palette entry.
 * **Functions:** `BouncePlayerTextDraw`, `BounceTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 * **Parameters:** `speedX`, `speedY` (initial directional velocity vectors; randomized if zero), `minX`, `minY`, `maxX`, `maxY` (bounding perimeter), `colorShift` (DVD palette cycling), `loop` (continuous repetition), `textWidth` (optional manual width override), `textHeight` (optional manual height override).
 ```pawn
 BouncePlayerTextDraw(playerid, textid, .speedX = 3.2, .speedY = 2.4, .minX = 40.0, .minY = 60.0, .maxX = 600.0, .maxY = 420.0, .colorShift = true, .loop = true);
@@ -131,6 +136,7 @@ BouncePlayerTextDraw(playerid, textid, .speedX = 3.2, .speedY = 2.4, .minX = 40.
 ### 9. Elastic Circular Arena Bounce
 Confines a textdraw inside a circular perimeter. When the textdraw's distance from center exceeds the boundary radius ($R$), the velocity reflects along the normal collision vector ($\vec{V}' = \vec{V} - 2(\vec{V} \cdot \vec{n})\vec{n}$). Measured text bounding dimensions automatically adjust the effective reflection radius ($R_{\text{eff}} = R - \sqrt{\text{halfW}^2 + \text{halfH}^2}$) so no part of the TextDraw escapes outside the circle.
 * **Functions:** `BounceCirclePlayerTextDraw`, `BounceCircleTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 * **Parameters:** `speed`, `angle`, `centerX`, `centerY`, `radius`, `colorShift`, `duration`, `loop`, `extra_id`, `callback`, `textWidth`, `textHeight`.
 ```pawn
 BounceCirclePlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 240.0, .radius = 120.0);
@@ -140,6 +146,7 @@ BounceCirclePlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 240.0,
 Trigonometric orbital movement along a circular or elliptical path with angular velocity ($\omega$):
 $$X(t) = X_{\text{center}} + R_x \cdot \cos(\omega t), \quad Y(t) = Y_{\text{center}} + R_y \cdot \sin(\omega t)$$
 * **Functions:** `OrbitPlayerTextDraw`, `OrbitTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 OrbitPlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 240.0, .radiusX = 140.0, .radiusY = 70.0, .angularSpeed = 2.5);
 ```
@@ -149,6 +156,7 @@ Superimposes two sine waves with continuous phase synchronization to produce org
 $$Y(t) = Y_0 + A_1 \cdot \sin(\omega_1 t) + A_2 \cdot \cos(\omega_1 t)$$
 * **Seamless Cyclic Phase:** Frequency-synchronized $360^\circ$ continuous harmonic phase alignment eliminates discontinuous vertical jumps or sudden downward resets at cycle boundaries.
 * **Functions:** `WaveDriftPlayerTextDraw`, `WaveDriftTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 WaveDriftPlayerTextDraw(playerid, textid, .amplitudeX = 6.0, .amplitudeY = 3.0, .speedMs = 1500, .loop = true);
 ```
@@ -157,6 +165,7 @@ WaveDriftPlayerTextDraw(playerid, textid, .amplitudeX = 6.0, .amplitudeY = 3.0, 
 Physically accurate harmonic pendulum motion under gravity with exponential drag decay:
 $$\theta(t) = \theta_{\text{max}} \cdot e^{-\lambda t} \cdot \cos(\omega t)$$
 * **Functions:** `PendulumPlayerTextDraw`, `PendulumTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 PendulumPlayerTextDraw(playerid, textid, .pivotX = 320.0, .pivotY = 240.0, .armLength = 95.0, .maxAngle = 45.0, .damping = 0.55);
 ```
@@ -165,6 +174,7 @@ PendulumPlayerTextDraw(playerid, textid, .pivotX = 320.0, .pivotY = 240.0, .armL
 Spirals the textdraw inward toward a singularity while simultaneously shrinking its dimension until absorption:
 $$R(t) = R_0 \cdot (1 - t), \quad \theta(t) = \text{spins} \cdot 360^\circ \cdot t$$
 * **Functions:** `VortexPlayerTextDraw`, `VortexTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 VortexPlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 240.0, .startRadius = 150.0, .spins = 1.6, .duration = 4500);
 ```
@@ -172,6 +182,7 @@ VortexPlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 240.0, .star
 ### 14. Sinusoidal Traveling Wave Motion
 Physical arch wave traveling across individual characters. Letters rise up along a raised-cosine curve ($\Delta Y = -h \cdot \cos^2\left(\frac{90^\circ \cdot d}{w}\right)$) and settle back into their original baseline positions as the wave crest passes.
 * **Functions:** `WaveMotionPlayerTextDraw`, `WaveMotionTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 * **Features:** Automatic proportional kerning with zero character compression.
 ```pawn
 WaveMotionPlayerTextDraw(playerid, textid, "OCEAN WAVE MOTION", .centerX = 320.0, .centerY = 360.0, .crestHeight = 15.0, .crestWidth = 2.8, .direction = TDFX_DIR_LEFT_TO_RIGHT, .duration = 3200);
@@ -180,6 +191,7 @@ WaveMotionPlayerTextDraw(playerid, textid, "OCEAN WAVE MOTION", .centerX = 320.0
 ### 15. Letter Hopping Cascade
 Individual characters jump into the air in rapid succession with a staggered delay. Trajectory follows an accelerated parabolic leap with an elastic settle bounce upon landing.
 * **Functions:** `HopLetterPlayerTextDraw`, `HopLetterTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 HopLetterPlayerTextDraw(playerid, textid, "BOUNCING HOP LETTERS", .centerX = 320.0, .centerY = 360.0, .hopHeight = 16.0, .staggerMs = 90, .hopDurationMs = 340);
 ```
@@ -233,6 +245,7 @@ ScannerSweepPlayerTextDraw(playerid, textid, "AUTONOMOUS PATROL ACTIVE", .speedM
 ### 22. Falling Letter Rain Assembly
 Rains characters down from above the screen under simulated gravity, landing in proportional kerning alignment with an elastic ground bounce.
 * **Functions:** `LetterRainPlayerTextDraw`, `LetterRainTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 LetterRainPlayerTextDraw(playerid, textid, "VICTORY ROYALE", .targetX = 320.0, .targetY = 360.0, .letterSpacing = 0.0, .duration = 3200);
 ```
@@ -251,6 +264,7 @@ WaveSweepPlayerTextDraw(playerid, textid, "TEXTDRAWFX WAVE CREST", .speedMs = 65
 ### 24. 3D Shockwave Impact Slam
 Text plummets from a massive 3D scale down to normal scale with rapid acceleration ($t^2$). Upon impact, it plays authentic GTA explosion audio (ID `1159`), triggers camera trauma shake, and bursts a 360° ring of shockwave sparks.
 * **Functions:** `ShockwaveSlamPlayerTextDraw`, `ShockwaveSlamTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 ShockwaveSlamPlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 360.0, .duration = 2000);
 ```
@@ -258,6 +272,7 @@ ShockwaveSlamPlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 360.0
 ### 25. Combat Trauma Screen Shake
 Applies quadratic decaying random micro-displacements ($\Delta X, \Delta Y \propto \text{Trauma}^2$), perfectly simulating heavy artillery or explosive concussions.
 * **Functions:** `ShakePlayerTextDraw`, `ShakeTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 ShakePlayerTextDraw(playerid, textid, .intensity = 6.0, .duration = 1200);
 ```
@@ -265,6 +280,7 @@ ShakePlayerTextDraw(playerid, textid, .intensity = 6.0, .duration = 1200);
 ### 26. Firework Fragmentation Text Explosion
 Pre-detonation escalating tremor and color strobe followed by explosive fragmentation debris bursting across 5 distinct trajectory patterns (`TDFX_FW_SPHERE`, `TDFX_FW_FAN`, `TDFX_FW_ROCKET`, `TDFX_FW_RING`, `TDFX_FW_FOUNTAIN`).
 * **Functions:** `FireworkPlayerTextDraw`, `FireworkTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 FireworkPlayerTextDraw(playerid, textid, .pattern = TDFX_FW_BURST_SPHERE, .particleCount = 14);
 ```
@@ -274,6 +290,7 @@ Smoothly slides letterbox cinema black bars from top and bottom. Mathematically 
 * **Fixed Screen Boundaries:** Upper and lower black bars slide directly to/from screen borders ($Y=0.0$ and $Y=480.0$) independently of any text position, ensuring cinema borders always frame the display perfectly while dialogue/subtitle textdraws animate exactly at their created coordinates.
 * **Dynamic Letter Size Scaling:** Automatically resizes font letter size on both bars (`topLetY = barHeight / 9.5` and `botLetY = (barHeight + 35.8) / 9.5`), guaranteeing that top and bottom bars render at the exact requested `barHeight` in physical pixels without top gaps or bottom clipping, for any custom height value.
 * **Functions:** `LetterboxPlayerTextDraw`, `LetterboxTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 LetterboxPlayerTextDraw(playerid, topBar, bottomBar, .barHeight = 65.0, .duration = 1500, .loop = false);
 ```
@@ -288,6 +305,7 @@ SonarPingPlayerTextDraw(playerid, textid, .centerX = 320.0, .centerY = 360.0, .m
 ### 29. Sci-Fi Hologram Projection Beam
 Modulates cyan alpha channels with coupled high-frequency jitter and random scanline beam dropouts.
 * **Functions:** `HologramPlayerTextDraw`, `HologramTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 HologramPlayerTextDraw(playerid, textid, "TRANSMISSION INCOMING", .duration = 5500);
 ```
@@ -295,6 +313,7 @@ HologramPlayerTextDraw(playerid, textid, "TRANSMISSION INCOMING", .duration = 55
 ### 30. Short-Circuit Electric Arc Surge
 Simulates high-voltage electrical arcing with rapid erratic coordinate jitter, random spark glyphs (`*`, `^`, `#`), and arc discharge audio.
 * **Functions:** `ElectricArcPlayerTextDraw`, `ElectricArcTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 ElectricArcPlayerTextDraw(playerid, textid, "HIGH VOLTAGE GRID OVERLOAD", .surgeDuration = 3200);
 ```
@@ -333,6 +352,7 @@ FillPlayerTextDrawProgress(playerid, textid, .startWidth = 0.0, .targetWidth = 1
 ### 35. Freefall Gravity Drop Slam
 Drops text vertically under simulated gravity ($y(t) = y_0 + \frac{1}{2}gt^2$) with an elastic ground bounce impact and camera vibration.
 * **Functions:** `GravityDropPlayerTextDraw`, `GravityDropTextDraw`
+* **Server:** open.mp only. On SA-MP the function does nothing and returns `0` (see [server support](compatibility-and-safety.md#6-server-support-openmp-and-sa-mp)).
 ```pawn
 GravityDropPlayerTextDraw(playerid, textid, .startY = 140.0, .targetY = 360.0, .elasticity = 0.38);
 ```
@@ -344,13 +364,17 @@ GravityDropPlayerTextDraw(playerid, textid, .startY = 140.0, .targetY = 360.0, .
 ### 36. 3D Turntable Spin
 Smoothly rotates a 3D skin, vehicle, or weapon preview model continuous 360° along its vertical Z-axis.
 * **Functions:** `Spin3DPlayerTextDraw`, `Spin3DTextDraw`
+* **Vehicle colours:** optional `vehColour1` / `vehColour2` keep a vehicle's colours fixed; without them the client picks new random colours on every frame (see the [API reference](api-reference.md#6-3d-preview-model-functions-font-5)).
+* **Client limit:** the preview blinks while it turns, and a visible box colour shows as a strip in those frames; a box colour with alpha 0 hides it (see [3D preview models](compatibility-and-safety.md#3-3d-preview-models-font-5)).
 ```pawn
 Spin3DPlayerTextDraw(playerid, textid, .speedZ = 45.0);
+Spin3DPlayerTextDraw(playerid, textid, .speedZ = 45.0, .vehColour1 = 3); // vehicle in red
 ```
 
 ### 37. Harmonic 3D Hover & Pitch Tilt
 Combines a gentle vertical hovering sine wave with harmonic pitch rocking ($X$-axis tilt), creating dynamic floating showroom pedestals.
 * **Functions:** `Hover3DPlayerTextDraw`, `Hover3DTextDraw`
+* **Vehicle colours and client limit:** as for the turntable spin.
 ```pawn
 Hover3DPlayerTextDraw(playerid, textid, .tiltX = 8.0, .tiltZ = 12.0, .zoomAmp = 0.06);
 ```
